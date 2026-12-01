@@ -41,7 +41,7 @@ jobs:
           -DCMAKE_PREFIX_PATH=$QT_ROOT_DIR \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_INSTALL_PREFIX=build/output \
-          -DCHECK_FOR_UPDATES=ON \
+          -DCHECK_FOR_UPDATES=OFF \
           -DUSE_STATIC_MPVQT=ON
         cmake --build build --target install
     - name: Sign and create dmg

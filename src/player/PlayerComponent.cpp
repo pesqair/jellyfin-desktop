@@ -8,6 +8,7 @@
 #include "display/DisplayComponent.h"
 #include "settings/SettingsComponent.h"
 #include "system/SystemComponent.h"
+#include "system/AccessHeaders.h"
 #include "utils/Utils.h"
 #include "utils/Log.h"
 #include "ComponentManager.h"
@@ -338,6 +339,12 @@ void PlayerComponent::queueMedia(const QString& url, const QVariantMap& options,
   QString userAgent = metadata["headers"].toMap()["User-Agent"].toString();
   if (userAgent.size())
     extraArgs += "user-agent=" + userAgent + ",";
+
+  // Cloudflare Access service token for mpv's own requests to the server. The value
+  // contains a comma, so pass it length-prefixed (%n%) to keep it one option.
+  QString accessHeaders = AccessHeaders::mpvHeaderFields(qurl);
+  if (accessHeaders.size())
+    extraArgs += "http-header-fields=%" + QString::number(accessHeaders.toUtf8().size()) + "%" + accessHeaders + ",";
 
   // Make sure the list of requested codecs is reset.
   extraArgs += "ad=,";

@@ -8,6 +8,8 @@
 #include <QtWebEngineQuick>
 #include <qtwebenginecoreglobal.h>
 #include <QtWebEngineCore/QWebEngineProfile>
+#include <QtWebEngineCore/QWebEngineUrlRequestInterceptor>
+#include "system/AccessHeaders.h"
 #include <QtWebEngineCore/QWebEngineScript>
 #include <QCommandLineOption>
 #include <QDebug>
@@ -466,6 +468,11 @@ int main(int argc, char *argv[])
       QWebEngineProfile* defaultProfile = QWebEngineProfile::defaultProfile();
       defaultProfile->setCachePath(ProfileManager::activeProfile().cacheDir("QtWebEngine"));
       defaultProfile->setPersistentStoragePath(ProfileManager::activeProfile().dataDir("QtWebEngine"));
+
+      // Cloudflare Access service token for the web view's requests (no-op unless configured)
+      AccessHeaders::load();
+      if (QWebEngineUrlRequestInterceptor* interceptor = AccessHeaders::createInterceptor(defaultProfile))
+        defaultProfile->setUrlRequestInterceptor(interceptor);
     }
 
 #if defined(Q_OS_MAC) && defined(NDEBUG)

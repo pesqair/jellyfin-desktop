@@ -1,4 +1,5 @@
 #include "AlbumArtProvider.h"
+#include "system/AccessHeaders.h"
 #include "system/SystemComponent.h"
 #include "settings/SettingsComponent.h"
 #include "core/ProfileManager.h"
@@ -55,6 +56,7 @@ void AlbumArtProvider::requestArtwork(const QVariantMap& metadata, const QUrl& b
   request.setUrl(QUrl(artUrl));
   request.setRawHeader("User-Agent", SystemComponent::Get().getUserAgent().toUtf8());
   request.setSslConfiguration(SystemComponent::Get().getSSLConfiguration());
+  AccessHeaders::apply(request);
 
   m_pendingReply = m_networkManager->get(request);
   if (SettingsComponent::Get().ignoreSSLErrors()) {

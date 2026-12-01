@@ -24,6 +24,8 @@
 
 #include <QtWebEngineCore/qtwebenginecoreglobal.h>
 
+#include "AccessHeaders.h"
+
 #include "input/InputComponent.h"
 #include "SystemComponent.h"
 #include "Version.h"
@@ -300,6 +302,7 @@ void SystemComponent::resolveUrl(const QString& url, std::function<void(const QS
   request.setHeader(QNetworkRequest::UserAgentHeader, getUserAgent());
   request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
   request.setSslConfiguration(getSSLConfiguration());
+  AccessHeaders::apply(request);
 
   m_resolveUrlReply = m_networkManager->head(request);
 
@@ -379,6 +382,7 @@ void SystemComponent::checkServerConnectivity(QString url)
     request.setRawHeader("Cache-Control", "no-cache");
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     request.setSslConfiguration(getSSLConfiguration());
+    AccessHeaders::apply(request);
 
     m_connectivityCheckReply = m_networkManager->get(request);
 
@@ -685,6 +689,7 @@ void SystemComponent::fetchPageForCSPWorkaround(QString url)
   QNetworkRequest request(url);
   request.setHeader(QNetworkRequest::UserAgentHeader, getUserAgent());
   request.setRawHeader("Cache-Control", "no-cache");
+  AccessHeaders::apply(request);
 
   // Configure SSL settings
   QSslConfiguration sslConfig = request.sslConfiguration();

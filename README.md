@@ -46,3 +46,28 @@ Data is stored per-profile in a `profiles/<profile-id>/` subdirectory. The main 
 - Config: `~/Library/Application Support/Jellyfin Desktop/profiles/<profile-id>/`
 - Cache: `~/Library/Caches/Jellyfin Desktop/profiles/<profile-id>/`
 - Logs: `~/Library/Logs/Jellyfin Desktop/<profile-id>/`
+
+## Cloudflare Access (this fork)
+
+This fork can reach a Jellyfin server published behind Cloudflare Access by sending an
+Access **service token** with every request to that server: the web view, the
+connectivity checks, album art and mpv's own playback requests.
+
+1. In Cloudflare Zero Trust, create a service token and add a policy with the
+   **Service Auth** action for that token to the Jellyfin Access application.
+2. Create `cloudflare-access.json` in the app's data directory
+   (macOS: `~/Library/Application Support/Jellyfin Desktop/`; the exact path is printed in the log
+   at startup as "Cloudflare Access: ..."):
+
+   ```json
+   {
+     "host": "jellyfin.example.com",
+     "clientId": "<client id>.access",
+     "clientSecret": "<client secret>"
+   }
+   ```
+3. Restart the app and connect to `https://jellyfin.example.com`.
+
+The token is only sent to that exact host over https, and is never logged. Without the
+file the app behaves exactly like upstream. The update check is turned off in the macOS
+build, because upstream releases don't carry this change.
